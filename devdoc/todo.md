@@ -1,7 +1,6 @@
 # GymTracker TODO
 
 ## Todo
-- [ ] Define base Zustand stores (`app/src/modules/`)
 - [ ] Draft initial UI atoms (`app/src/components/ui/`)
 - [ ] Scaffold primary navigation (`app/src/navigation/`)
 - [ ] Create placeholder auth screens (`app/src/pages/auth/`)
@@ -15,6 +14,7 @@
 - [x] Setup Expo project skeleton (`app/`)
 - [x] Configure Firebase integration (`src/modules/auth/`)
 - [x] Verify app runs in Android emulator with Firebase initialized
+- [x] Define base Zustand stores with auth state management (`app/src/modules/auth/store/`)
 
 ## Notes
 - Ping Cascade to update this list whenever work starts or finishes.
