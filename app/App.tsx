@@ -1,22 +1,10 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 
-import { authService } from './src/modules/auth/services/AuthService';
-import { useAuth } from './src/modules/auth/hooks/useAuth';
+import { AuthProvider, useAuthContext } from './src/modules/auth/context/AuthContext';
 
-export default function App() {
-      const { user, isLoading, isAuthenticated, isInitialized } = useAuth();
-
-      useEffect(() => {
-            // Initialize auth service and set up Firebase auth listener
-            authService.initialize();
-
-            // Cleanup on unmount
-            return () => {
-                  authService.cleanup();
-            };
-      }, []);
+function AppContent() {
+      const { user, isLoading, isAuthenticated, isInitialized } = useAuthContext();
 
       // Show loading spinner while auth is initializing
       if (!isInitialized || isLoading) {
@@ -45,6 +33,14 @@ export default function App() {
                   <Text style={styles.timestamp}>Build: {new Date().toLocaleTimeString()}</Text>
                   <StatusBar style='auto' />
             </View>
+      );
+}
+
+export default function App() {
+      return (
+            <AuthProvider>
+                  <AppContent />
+            </AuthProvider>
       );
 }
 

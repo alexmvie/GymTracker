@@ -3,13 +3,13 @@ const slug = 'gymtracker';
 
 // Hardcoded for Expo Go compatibility (dotenv doesn't work in Expo Go)
 const firebaseConfig = {
-  apiKey: 'AIzaSyBnsukjHwyGqtMk0D-PQSBSNv_FgpJKBU',
-  authDomain: 'gymtracker-90177.firebaseapp.com',
-  projectId: 'gymtracker-90177',
-  storageBucket: 'gymtracker-90177.firebasestorage.app',
-  messagingSenderId: '61044414165',
-  appId: '1:61044414165:web:46f56a1fEa3210950d89cc',
-  measurementId: '',
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || 'AIzaSyBnsukjHwyGqtMk0D-PQSBSNv_FgpJKBU',
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || 'gymtracker-90177.firebaseapp.com',
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || 'gymtracker-90177',
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET || 'gymtracker-90177.firebasestorage.app',
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '61044414165',
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || '1:61044414165:web:46f56a1fEa3210950d89cc',
+  measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID || '',
 };
 
 export default {

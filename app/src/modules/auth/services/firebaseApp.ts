@@ -1,11 +1,5 @@
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
-import { 
-  Auth, 
-  getAuth, 
-  initializeAuth,
-  browserLocalPersistence 
-} from 'firebase/auth';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Auth, getAuth } from 'firebase/auth';
 
 import { firebaseConfig } from '../../../config/firebase';
 
@@ -32,15 +26,10 @@ export const getFirebaseAuth = (): Auth => {
   }
 
   const app = getFirebaseApp();
-
-  try {
-    firebaseAuth = getAuth(app);
-  } catch (error) {
-    // Use browser persistence for now; React Native persistence requires @react-native-firebase
-    firebaseAuth = initializeAuth(app, {
-      persistence: browserLocalPersistence,
-    });
-  }
+  
+  // For Expo/React Native, we use the standard getAuth
+  // Persistence is handled automatically by Firebase SDK
+  firebaseAuth = getAuth(app);
 
   return firebaseAuth;
 };
