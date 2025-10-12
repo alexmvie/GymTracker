@@ -14,6 +14,8 @@ import {
    Alert,
    ActivityIndicator,
    Image,
+   Modal,
+   Linking,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useExercises } from '../modules/exercises/hooks';
@@ -78,6 +80,8 @@ export const ExerciseFormScreen: React.FC = () => {
    const [tags, setTags] = useState('');
    const [showPexelsSearch, setShowPexelsSearch] = useState(false);
    const [selectedPexelsVideo, setSelectedPexelsVideo] = useState<any>(null);
+   const [previewVideo, setPreviewVideo] = useState<any>(null);
+   const [showVideoPreview, setShowVideoPreview] = useState(false);
 
    const toggleMuscleGroup = (muscleGroup: MuscleGroup) => {
       if (selectedMuscleGroups.includes(muscleGroup)) {
@@ -99,6 +103,19 @@ export const ExerciseFormScreen: React.FC = () => {
    const handleSelectPexelsVideo = (video: any) => {
       setSelectedPexelsVideo(video);
       setShowPexelsSearch(false);
+      setShowVideoPreview(false);
+   };
+
+   const handlePreviewVideo = (video: any) => {
+      setPreviewVideo(video);
+      setShowVideoPreview(true);
+   };
+
+   const handleOpenVideoInBrowser = (video: any) => {
+      const videoUrl = video.video_files?.[0]?.link;
+      if (videoUrl) {
+         Linking.openURL(videoUrl);
+      }
    };
 
    const handleSubmit = async () => {
@@ -294,31 +311,52 @@ export const ExerciseFormScreen: React.FC = () => {
             {/* Pexels Search Results */}
             {showPexelsSearch && videos.length > 0 && (
                <View style={styles.section}>
-                  <Text style={styles.label}>Select a Video:</Text>
-                  {videos.slice(0, 5).map((video) => (
-                     <TouchableOpacity
-                        key={video.id}
-                        style={styles.videoOption}
-                        onPress={() => handleSelectPexelsVideo(video)}
-                     >
-                        <Image
-                           source={{ uri: video.image }}
-                           style={styles.videoThumbnail}
-                           resizeMode='cover'
-                        />
-                        <View style={styles.videoInfo}>
-                           <Text
-                              style={styles.videoTitle}
-                              numberOfLines={2}
-                           >
-                              {video.user?.name ? `By ${video.user.name}` : `Video ${video.id}`}
-                           </Text>
-                           <Text style={styles.videoMeta}>
-                              {video.width}x{video.height} • {Math.floor(video.duration || 0)}s
-                           </Text>
-                        </View>
+                  <View style={styles.videoListHeader}>
+                     <Text style={styles.label}>Select a Video ({videos.length} found):</Text>
+                     <TouchableOpacity onPress={() => setShowPexelsSearch(false)}>
+                        <Text style={styles.closeButton}>✕</Text>
                      </TouchableOpacity>
-                  ))}
+                  </View>
+                  <ScrollView
+                     style={styles.videoScrollView}
+                     nestedScrollEnabled={true}
+                  >
+                     {videos.map((video) => (
+                        <View
+                           key={video.id}
+                           style={styles.videoOptionContainer}
+                        >
+                           <TouchableOpacity
+                              style={styles.videoOption}
+                              onPress={() => handlePreviewVideo(video)}
+                           >
+                              <Image
+                                 source={{ uri: video.image }}
+                                 style={styles.videoThumbnail}
+                                 resizeMode='cover'
+                              />
+                              <View style={styles.videoInfo}>
+                                 <Text
+                                    style={styles.videoTitle}
+                                    numberOfLines={2}
+                                 >
+                                    {video.user?.name ? `By ${video.user.name}` : `Video ${video.id}`}
+                                 </Text>
+                                 <Text style={styles.videoMeta}>
+                                    {video.width}x{video.height} • {Math.floor(video.duration || 0)}s
+                                 </Text>
+                                 <Text style={styles.previewHint}>Tap to preview</Text>
+                              </View>
+                           </TouchableOpacity>
+                           <TouchableOpacity
+                              style={styles.selectButton}
+                              onPress={() => handleSelectPexelsVideo(video)}
+                           >
+                              <Text style={styles.selectButtonText}>Select</Text>
+                           </TouchableOpacity>
+                        </View>
+                     ))}
+                  </ScrollView>
                </View>
             )}
 
@@ -335,6 +373,58 @@ export const ExerciseFormScreen: React.FC = () => {
                )}
             </TouchableOpacity>
          </ScrollView>
+
+         {/* Video Preview Modal */}
+         <Modal
+            visible={showVideoPreview}
+            transparent={true}
+            animationType='fade'
+            onRequestClose={() => setShowVideoPreview(false)}
+         >
+            <View style={styles.modalOverlay}>
+               <View style={styles.modalContent}>
+                  <View style={styles.modalHeader}>
+                     <Text style={styles.modalTitle}>Video Preview</Text>
+                     <TouchableOpacity onPress={() => setShowVideoPreview(false)}>
+                        <Text style={styles.modalClose}>✕</Text>
+                     </TouchableOpacity>
+                  </View>
+
+                  {previewVideo && (
+                     <>
+                        <Image
+                           source={{ uri: previewVideo.image }}
+                           style={styles.previewThumbnail}
+                           resizeMode='cover'
+                        />
+                        <View style={styles.previewInfo}>
+                           <Text style={styles.previewTitle}>
+                              {previewVideo.user?.name ? `By ${previewVideo.user.name}` : `Video ${previewVideo.id}`}
+                           </Text>
+                           <Text style={styles.previewMeta}>
+                              {previewVideo.width}x{previewVideo.height} • {Math.floor(previewVideo.duration || 0)}s
+                           </Text>
+                        </View>
+
+                        <View style={styles.modalActions}>
+                           <TouchableOpacity
+                              style={styles.modalButton}
+                              onPress={() => handleOpenVideoInBrowser(previewVideo)}
+                           >
+                              <Text style={styles.modalButtonText}>▶ Play in Browser</Text>
+                           </TouchableOpacity>
+                           <TouchableOpacity
+                              style={[styles.modalButton, styles.modalButtonPrimary]}
+                              onPress={() => handleSelectPexelsVideo(previewVideo)}
+                           >
+                              <Text style={[styles.modalButtonText, styles.modalButtonTextPrimary]}>✓ Select This Video</Text>
+                           </TouchableOpacity>
+                        </View>
+                     </>
+                  )}
+               </View>
+            </View>
+         </Modal>
       </SafeAreaView>
    );
 };
@@ -458,11 +548,27 @@ const styles = StyleSheet.create({
       fontSize: 14,
       color: '#34C759',
    },
+   videoListHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 12,
+   },
+   closeButton: {
+      fontSize: 24,
+      color: '#8E8E93',
+      fontWeight: '600',
+   },
+   videoScrollView: {
+      maxHeight: 400,
+   },
+   videoOptionContainer: {
+      marginBottom: 12,
+   },
    videoOption: {
       backgroundColor: '#FFFFFF',
       borderRadius: 8,
       padding: 12,
-      marginBottom: 12,
       borderWidth: 1,
       borderColor: '#E5E5EA',
       flexDirection: 'row',
@@ -486,10 +592,98 @@ const styles = StyleSheet.create({
    videoMeta: {
       fontSize: 12,
       color: '#8E8E93',
+      marginBottom: 4,
+   },
+   previewHint: {
+      fontSize: 11,
+      color: '#007AFF',
+      fontStyle: 'italic',
+   },
+   selectButton: {
+      backgroundColor: '#007AFF',
+      borderRadius: 6,
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+      alignItems: 'center',
+      marginTop: 8,
+   },
+   selectButtonText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: '#FFFFFF',
    },
    videoOptionText: {
       fontSize: 14,
       color: '#000000',
+   },
+   modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.7)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+   },
+   modalContent: {
+      backgroundColor: '#FFFFFF',
+      borderRadius: 16,
+      padding: 20,
+      width: '100%',
+      maxWidth: 400,
+   },
+   modalHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 16,
+   },
+   modalTitle: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: '#000000',
+   },
+   modalClose: {
+      fontSize: 28,
+      color: '#8E8E93',
+      fontWeight: '600',
+   },
+   previewThumbnail: {
+      width: '100%',
+      height: 200,
+      borderRadius: 12,
+      marginBottom: 16,
+   },
+   previewInfo: {
+      marginBottom: 20,
+   },
+   previewTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: '#000000',
+      marginBottom: 6,
+   },
+   previewMeta: {
+      fontSize: 14,
+      color: '#8E8E93',
+   },
+   modalActions: {
+      gap: 12,
+   },
+   modalButton: {
+      backgroundColor: '#F2F2F7',
+      borderRadius: 10,
+      padding: 14,
+      alignItems: 'center',
+   },
+   modalButtonPrimary: {
+      backgroundColor: '#007AFF',
+   },
+   modalButtonText: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: '#000000',
+   },
+   modalButtonTextPrimary: {
+      color: '#FFFFFF',
    },
    submitButton: {
       backgroundColor: '#007AFF',
