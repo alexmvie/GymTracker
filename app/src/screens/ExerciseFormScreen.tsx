@@ -19,7 +19,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useExercises } from '../modules/exercises/hooks';
 import { usePexels } from '../modules/exercises/hooks';
 import { useMediaUpload } from '../modules/exercises/hooks';
-import { MuscleGroup, EquipmentType } from '../types/models';
+import { MuscleGroup, EquipmentType, ExerciseType } from '../types/models';
 
 const MUSCLE_GROUPS: MuscleGroup[] = [
    'chest',
@@ -50,6 +50,18 @@ const EQUIPMENT_TYPES: EquipmentType[] = [
    'none',
 ];
 
+const EXERCISE_TYPES: ExerciseType[] = [
+   'strength',
+   'cardio',
+   'hiit',
+   'pyramid',
+   'superset',
+   'circuit',
+   'endurance',
+   'flexibility',
+   'other',
+];
+
 export const ExerciseFormScreen: React.FC = () => {
    const navigation = useNavigation();
    const { createExercise, isLoading } = useExercises();
@@ -61,6 +73,7 @@ export const ExerciseFormScreen: React.FC = () => {
    const [description, setDescription] = useState('');
    const [selectedMuscleGroups, setSelectedMuscleGroups] = useState<MuscleGroup[]>([]);
    const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType>('none');
+   const [selectedExerciseType, setSelectedExerciseType] = useState<ExerciseType>('strength');
    const [difficulty, setDifficulty] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate');
    const [tags, setTags] = useState('');
    const [showPexelsSearch, setShowPexelsSearch] = useState(false);
@@ -108,6 +121,7 @@ export const ExerciseFormScreen: React.FC = () => {
          const exerciseData: any = {
             instructions: description.trim(), // Map description to instructions
             equipment: selectedEquipment,
+            exerciseType: selectedExerciseType,
             difficulty,
             tags: tagsArray,
             isPublic: false,
@@ -205,6 +219,24 @@ export const ExerciseFormScreen: React.FC = () => {
                         onPress={() => setSelectedEquipment(eq)}
                      >
                         <Text style={[styles.chipText, selectedEquipment === eq && styles.chipTextSelected]}>{eq}</Text>
+                     </TouchableOpacity>
+                  ))}
+               </View>
+            </View>
+
+            {/* Exercise Type */}
+            <View style={styles.section}>
+               <Text style={styles.label}>Exercise Type</Text>
+               <View style={styles.chipsContainer}>
+                  {EXERCISE_TYPES.map((type) => (
+                     <TouchableOpacity
+                        key={type}
+                        style={[styles.chip, selectedExerciseType === type && styles.chipSelected]}
+                        onPress={() => setSelectedExerciseType(type)}
+                     >
+                        <Text style={[styles.chipText, selectedExerciseType === type && styles.chipTextSelected]}>
+                           {type.toUpperCase()}
+                        </Text>
                      </TouchableOpacity>
                   ))}
                </View>
