@@ -3,8 +3,10 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityInd
 import { useAuthContext } from '../modules/auth/context/AuthContext';
 
 export const LoginScreen: React.FC = () => {
-   const [email, setEmail] = useState('');
-   const [password, setPassword] = useState('');
+   // Prefilled test credentials for easier development/testing
+   const [email, setEmail] = useState('alexandermastny@gmx.at');
+   const [password, setPassword] = useState('1234');
+   const [name, setName] = useState('Alex');
    const [isSignUp, setIsSignUp] = useState(false);
    const { signIn, signUp, isLoading } = useAuthContext();
 
@@ -14,9 +16,14 @@ export const LoginScreen: React.FC = () => {
          return;
       }
 
+      if (isSignUp && !name) {
+         Alert.alert('Error', 'Please enter your name');
+         return;
+      }
+
       try {
          if (isSignUp) {
-            await signUp(email, password, email.split('@')[0]);
+            await signUp(email, password, name);
          } else {
             await signIn(email, password);
          }
@@ -46,6 +53,16 @@ export const LoginScreen: React.FC = () => {
             onChangeText={setPassword}
             secureTextEntry
          />
+
+         {isSignUp && (
+            <TextInput
+               style={styles.input}
+               placeholder='Name'
+               value={name}
+               onChangeText={setName}
+               autoCapitalize='words'
+            />
+         )}
 
          <TouchableOpacity
             style={styles.button}
