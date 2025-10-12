@@ -5,7 +5,7 @@ import { useAuthContext } from '../modules/auth/context/AuthContext';
 export const LoginScreen: React.FC = () => {
    // Prefilled test credentials for easier development/testing
    const [email, setEmail] = useState('alexandermastny@gmx.at');
-   const [password, setPassword] = useState('1234');
+   const [password, setPassword] = useState('123456');
    const [name, setName] = useState('Alex');
    const [isSignUp, setIsSignUp] = useState(false);
    const { signIn, signUp, isLoading } = useAuthContext();

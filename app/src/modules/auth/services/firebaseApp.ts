@@ -1,5 +1,5 @@
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
-import { Auth, initializeAuth, getReactNativePersistence } from 'firebase/auth';
+import { Auth, initializeAuth, getAuth, getReactNativePersistence } from 'firebase/auth';
 import { Firestore, getFirestore } from 'firebase/firestore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -30,11 +30,16 @@ export const getFirebaseAuth = (): Auth => {
 
    const app = getFirebaseApp();
 
-   // For Expo/React Native, use initializeAuth with AsyncStorage persistence
-   // This ensures auth state persists between app sessions
-   firebaseAuth = initializeAuth(app, {
-      persistence: getReactNativePersistence(AsyncStorage),
-   });
+   try {
+      // Try to get existing auth instance first
+      firebaseAuth = getAuth(app);
+   } catch (error) {
+      // If no auth instance exists, initialize with AsyncStorage persistence
+      // This ensures auth state persists between app sessions
+      firebaseAuth = initializeAuth(app, {
+         persistence: getReactNativePersistence(AsyncStorage),
+      });
+   }
 
    return firebaseAuth;
 };
