@@ -2,7 +2,7 @@
  * ExerciseFormScreen - Create or edit an exercise
  */
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
    View,
    Text,
@@ -15,8 +15,9 @@ import {
    ActivityIndicator,
    Image,
    Modal,
-   Linking,
+   Dimensions,
 } from 'react-native';
+import { Video, ResizeMode, AVPlaybackStatus } from 'expo-av';
 import { useNavigation } from '@react-navigation/native';
 import { useExercises } from '../modules/exercises/hooks';
 import { usePexels } from '../modules/exercises/hooks';
@@ -82,6 +83,8 @@ export const ExerciseFormScreen: React.FC = () => {
    const [selectedPexelsVideo, setSelectedPexelsVideo] = useState<any>(null);
    const [previewVideo, setPreviewVideo] = useState<any>(null);
    const [showVideoPreview, setShowVideoPreview] = useState(false);
+   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+   const videoRef = useRef<Video>(null);
 
    const toggleMuscleGroup = (muscleGroup: MuscleGroup) => {
       if (selectedMuscleGroups.includes(muscleGroup)) {
@@ -109,12 +112,23 @@ export const ExerciseFormScreen: React.FC = () => {
    const handlePreviewVideo = (video: any) => {
       setPreviewVideo(video);
       setShowVideoPreview(true);
+      setIsVideoPlaying(false);
    };
 
-   const handleOpenVideoInBrowser = (video: any) => {
-      const videoUrl = video.video_files?.[0]?.link;
-      if (videoUrl) {
-         Linking.openURL(videoUrl);
+   const handlePlayPause = async () => {
+      if (!videoRef.current) return;
+
+      if (isVideoPlaying) {
+         await videoRef.current.pauseAsync();
+      } else {
+         await videoRef.current.playAsync();
+      }
+      setIsVideoPlaying(!isVideoPlaying);
+   };
+
+   const handleVideoStatusUpdate = (status: AVPlaybackStatus) => {
+      if (status.isLoaded) {
+         setIsVideoPlaying(status.isPlaying);
       }
    };
 
@@ -153,6 +167,7 @@ export const ExerciseFormScreen: React.FC = () => {
             };
          }
 
+         console.log('Creating exercise with data:', JSON.stringify(exerciseData, null, 2));
          await createExercise(name.trim(), selectedMuscleGroups, exerciseData);
 
          Alert.alert('Success', 'Exercise created successfully!', [
@@ -392,11 +407,24 @@ export const ExerciseFormScreen: React.FC = () => {
 
                   {previewVideo && (
                      <>
-                        <Image
-                           source={{ uri: previewVideo.image }}
-                           style={styles.previewThumbnail}
-                           resizeMode='cover'
-                        />
+                        <View style={styles.videoPlayerContainer}>
+                           <Video
+                              ref={videoRef}
+                              source={{ uri: previewVideo.video_files?.[0]?.link }}
+                              style={styles.videoPlayer}
+                              resizeMode={ResizeMode.CONTAIN}
+                              useNativeControls={false}
+                              onPlaybackStatusUpdate={handleVideoStatusUpdate}
+                              shouldPlay={false}
+                           />
+                           <TouchableOpacity
+                              style={styles.playPauseButton}
+                              onPress={handlePlayPause}
+                           >
+                              <Text style={styles.playPauseIcon}>{isVideoPlaying ? '⏸' : '▶'}</Text>
+                           </TouchableOpacity>
+                        </View>
+
                         <View style={styles.previewInfo}>
                            <Text style={styles.previewTitle}>
                               {previewVideo.user?.name ? `By ${previewVideo.user.name}` : `Video ${previewVideo.id}`}
@@ -407,12 +435,6 @@ export const ExerciseFormScreen: React.FC = () => {
                         </View>
 
                         <View style={styles.modalActions}>
-                           <TouchableOpacity
-                              style={styles.modalButton}
-                              onPress={() => handleOpenVideoInBrowser(previewVideo)}
-                           >
-                              <Text style={styles.modalButtonText}>▶ Play in Browser</Text>
-                           </TouchableOpacity>
                            <TouchableOpacity
                               style={[styles.modalButton, styles.modalButtonPrimary]}
                               onPress={() => handleSelectPexelsVideo(previewVideo)}
@@ -645,6 +667,35 @@ const styles = StyleSheet.create({
       fontSize: 28,
       color: '#8E8E93',
       fontWeight: '600',
+   },
+   videoPlayerContainer: {
+      width: '100%',
+      height: 250,
+      backgroundColor: '#000000',
+      borderRadius: 12,
+      marginBottom: 16,
+      position: 'relative',
+      overflow: 'hidden',
+   },
+   videoPlayer: {
+      width: '100%',
+      height: '100%',
+   },
+   playPauseButton: {
+      position: 'absolute',
+      top: '50%',
+      left: '50%',
+      transform: [{ translateX: -30 }, { translateY: -30 }],
+      width: 60,
+      height: 60,
+      borderRadius: 30,
+      backgroundColor: 'rgba(0, 0, 0, 0.6)',
+      justifyContent: 'center',
+      alignItems: 'center',
+   },
+   playPauseIcon: {
+      fontSize: 24,
+      color: '#FFFFFF',
    },
    previewThumbnail: {
       width: '100%',
