@@ -1,46 +1,35 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
-
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { AuthProvider, useAuthContext } from './src/modules/auth/context/AuthContext';
+import { AppNavigator } from './src/navigation/AppNavigator';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 function AppContent() {
-      const { user, isLoading, isAuthenticated, isInitialized } = useAuthContext();
+      const { isInitialized } = useAuthContext();
 
-      // Show loading spinner while auth is initializing
-      if (!isInitialized || isLoading) {
+      if (!isInitialized) {
             return (
                   <View style={styles.container}>
                         <ActivityIndicator size="large" color="#4CAF50" />
-                        <Text style={styles.loadingText}>Initializing...</Text>
                   </View>
             );
       }
 
       return (
-            <View style={styles.container}>
-                  <Text style={styles.title}>🏋️ GymTracker</Text>
-                  <Text style={styles.subtitle}>
-                        {isAuthenticated ? `✅ Signed in as ${user?.email}` : '🔒 Not signed in'}
-                  </Text>
-                  <Text style={styles.info}>
-                        Auth Status: {isAuthenticated ? 'Authenticated' : 'Guest'}
-                  </Text>
-                  {user && (
-                        <Text style={styles.info}>
-                              User ID: {user.id.substring(0, 8)}...
-                        </Text>
-                  )}
-                  <Text style={styles.timestamp}>Build: {new Date().toLocaleTimeString()}</Text>
-                  <StatusBar style='auto' />
-            </View>
+            <>
+                  <StatusBar style="auto" />
+                  <AppNavigator />
+            </>
       );
 }
 
 export default function App() {
       return (
-            <AuthProvider>
-                  <AppContent />
-            </AuthProvider>
+            <SafeAreaProvider>
+                  <AuthProvider>
+                        <AppContent />
+                  </AuthProvider>
+            </SafeAreaProvider>
       );
 }
 

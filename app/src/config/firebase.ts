@@ -1,45 +1,22 @@
-import Constants from 'expo-constants';
-
 export interface FirebaseConfig {
-  apiKey: string;
-  authDomain: string;
-  projectId: string;
-  storageBucket: string;
-  messagingSenderId: string;
-  appId: string;
-  measurementId?: string;
+   apiKey: string;
+   authDomain: string;
+   projectId: string;
+   storageBucket: string;
+   messagingSenderId: string;
+   appId: string;
+   measurementId?: string;
 }
 
-const getFirebaseConfig = (): FirebaseConfig => {
-  const firebase = Constants.expoConfig?.extra?.firebase as Partial<FirebaseConfig> | undefined;
-
-  if (!firebase) {
-    throw new Error('Firebase configuration is missing from Expo config.');
-  }
-
-  const {
-    apiKey,
-    authDomain,
-    projectId,
-    storageBucket,
-    messagingSenderId,
-    appId,
-    measurementId,
-  } = firebase;
-
-  if (!apiKey || !authDomain || !projectId || !storageBucket || !messagingSenderId || !appId) {
-    throw new Error('Incomplete Firebase configuration. Please verify environment variables.');
-  }
-
-  return {
-    apiKey,
-    authDomain,
-    projectId,
-    storageBucket,
-    messagingSenderId,
-    appId,
-    measurementId,
-  };
+// GymTracker Firebase Project Configuration
+// Email/Password authentication is enabled
+// Get your config from: https://console.firebase.google.com/project/gymtracker-90177/settings/general/
+export const firebaseConfig: FirebaseConfig = {
+   apiKey: 'AIzaSyBnsukjHwyGqtMk0D-PQSBSNv_FgpJKBU',
+   authDomain: 'gymtracker-90177.firebaseapp.com',
+   projectId: 'gymtracker-90177',
+   storageBucket: 'gymtracker-90177.firebasestorage.app',
+   messagingSenderId: '61044414165',
+   appId: '1:61044414165:web:46f56a1fEa3210950d89cc',
+   measurementId: '',
 };
-
-export const firebaseConfig = getFirebaseConfig();
