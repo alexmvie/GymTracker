@@ -3,22 +3,28 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { useAuthContext } from '../modules/auth/context/AuthContext';
 import { LoginScreen } from '../screens/LoginScreen';
-import { ProfileScreen } from '../screens/ProfileScreen';
+import { MainTabNavigator } from './MainTabNavigator';
 
 const Stack = createStackNavigator();
 
 export const AppNavigator: React.FC = () => {
-  const { isAuthenticated } = useAuthContext();
+   const { isAuthenticated } = useAuthContext();
 
-  return (
-    <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {isAuthenticated ? (
-          <Stack.Screen name="Profile" component={ProfileScreen} />
-        ) : (
-          <Stack.Screen name="Login" component={LoginScreen} />
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
-  );
+   return (
+      <NavigationContainer>
+         <Stack.Navigator screenOptions={{ headerShown: false }}>
+            {isAuthenticated ? (
+               <Stack.Screen
+                  name='Main'
+                  component={MainTabNavigator}
+               />
+            ) : (
+               <Stack.Screen
+                  name='Login'
+                  component={LoginScreen}
+               />
+            )}
+         </Stack.Navigator>
+      </NavigationContainer>
+   );
 };
